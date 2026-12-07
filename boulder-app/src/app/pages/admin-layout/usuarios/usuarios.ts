@@ -9,6 +9,8 @@ import { UsuarioService } from '../../../services/usuario.service';
 import { Rol, Usuario } from '../../../models/base';
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 
 type FiltroEstado = 'todos' | 'activos' | 'inactivos' | 'pendientes';
 
@@ -31,7 +33,7 @@ const esPendiente = (u: Usuario): boolean => u.estado === false && (u.roles?.len
 @Component({
   selector: 'app-admin-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.scss',
 })
@@ -125,6 +127,17 @@ export class Usuarios implements OnInit {
           return true;
       }
     });
+  }
+
+  /** Orden por columna; el estado pone primero las solicitudes por aprobar. */
+  readonly orden = new Orden<Usuario>({
+    cuenta: { valor: u => `${u.nombres} ${u.apellidos}` },
+    roles: { valor: u => (u.roles ?? []).join(', ') },
+    estado: { valor: u => esPendiente(u) ? 0 : u.estado ? 1 : 2 },
+  });
+
+  get usuariosVisibles(): Usuario[] {
+    return this.orden.aplicar(this.usuariosFiltrados);
   }
 
   get totalPendientes(): number {

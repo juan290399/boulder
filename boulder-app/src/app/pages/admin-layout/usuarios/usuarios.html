@@ -44,10 +44,10 @@
       <div class="table-scroll" *ngIf="usuariosFiltrados.length > 0; else vacio">
         <table class="data-table">
           <thead>
-            <tr><th>Cuenta</th><th>Roles</th><th>Estado</th><th><span class="visually-hidden">Acciones</span></th></tr>
+            <tr><th appOrden="cuenta" [orden]="orden">Cuenta</th><th appOrden="roles" [orden]="orden">Roles</th><th appOrden="estado" [orden]="orden">Estado</th><th><span class="visually-hidden">Acciones</span></th></tr>
           </thead>
           <tbody>
-            <tr *ngFor="let u of usuariosFiltrados" class="fila-editable" [class.fila-seleccionada]="esSeleccionado(u)"
+            <tr *ngFor="let u of usuariosVisibles" class="fila-editable" [class.fila-seleccionada]="esSeleccionado(u)"
                 (click)="editar(u)">
               <td>
                 <div class="fw-semibold">

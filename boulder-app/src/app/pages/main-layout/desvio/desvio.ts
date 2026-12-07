@@ -14,6 +14,8 @@ import {
   PuntoTrayectoria,
 } from '../../../components/grafico-trayectoria/grafico-trayectoria';
 import { MedicionDesvioForm } from './medicion-desvio/medicion-desvio';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 import {
   DesviacionMaquina,
   DesviacionPerforista,
@@ -53,7 +55,7 @@ interface FormSeguimiento {
 @Component({
   selector: 'app-desvio',
   standalone: true,
-  imports: [CommonModule, FormsModule, GraficoTrayectoria, MedicionDesvioForm],
+  imports: [CommonModule, FormsModule, GraficoTrayectoria, MedicionDesvioForm, CabeceraOrden],
   templateUrl: './desvio.html',
   styleUrl: './desvio.scss',
 })
@@ -88,13 +90,50 @@ export class Desvio implements OnInit {
   /** Filtro en vivo de la vista por sondaje. */
   readonly filtro = signal('');
 
-  /** Mediciones filtradas en el navegador: son pocas y ya vienen todas. */
+  /**
+   * Orden por columna de la vista por sondaje. Las desviaciones se comparan por
+   * magnitud (el sentido va aparte) y empiezan por la mayor; la decisión, por
+   * gravedad; el seguimiento, por lo que falta atender.
+   */
+  readonly orden = new Orden<DesviacionSondaje>({
+    sondaje: { valor: d => d.sondajeCodigo },
+    prof: { valor: d => d.profundidad, primero: 'desc' },
+    nro: { valor: d => d.nroMedicion },
+    fecha: { valor: d => d.fechaMedicion, primero: 'desc' },
+    maquina: { valor: d => d.maquinaCodigo },
+    perforista: { valor: d => d.perforista },
+    azimut: { valor: d => magnitud(d.desvAzimut), primero: 'desc' },
+    inclinacion: { valor: d => magnitud(d.desvInclinacion), primero: 'desc' },
+    metros: { valor: d => magnitud(d.desvMetros), primero: 'desc' },
+    total: { valor: d => magnitud(d.desvTotal), primero: 'desc' },
+    decision: { valor: d => gravedadDecision(d.decision), primero: 'desc' },
+    seguimiento: { valor: d => PRIORIDAD_SEGUIMIENTO[d.estadoSeguimiento ?? ''] ?? 0, primero: 'desc' },
+  });
+
+  /** Mediciones filtradas y ordenadas en el navegador: son pocas y ya vienen todas. */
   readonly medicionesVisibles = computed(() => {
     const q = this.filtro().trim().toLowerCase();
-    return !q ? this.porSondaje() : this.porSondaje().filter(d =>
+    const filtradas = !q ? this.porSondaje() : this.porSondaje().filter(d =>
       [d.sondajeCodigo, d.sondajeNombre, d.maquinaCodigo, d.perforista]
         .some(v => (v ?? '').toLowerCase().includes(q)));
+    return this.orden.aplicar(filtradas);
   });
+
+  /** Orden de las tablas por perforista y por máquina (comparten columnas). */
+  readonly ordenResumen = new Orden<DesviacionPerforista | DesviacionMaquina>({
+    nombre: { valor: r => 'perforista' in r ? r.perforista : r.maquinaCodigo },
+    n: { valor: r => r.nMediciones, primero: 'desc' },
+    azProm: { valor: r => r.desvAzPromAbs, primero: 'desc' },
+    azMax: { valor: r => r.desvAzMaxAbs, primero: 'desc' },
+    dipProm: { valor: r => r.desvDipPromAbs, primero: 'desc' },
+    dipMax: { valor: r => r.desvDipMaxAbs, primero: 'desc' },
+    metrosProm: { valor: r => r.desvMetrosProm, primero: 'desc' },
+    metrosMax: { valor: r => r.desvMetrosMax, primero: 'desc' },
+    correcciones: { valor: r => r.nCorrecciones, primero: 'desc' },
+  });
+
+  readonly perforistasVisibles = computed(() => this.ordenResumen.aplicar(this.porPerforista()) as DesviacionPerforista[]);
+  readonly maquinasVisibles = computed(() => this.ordenResumen.aplicar(this.porMaquina()) as DesviacionMaquina[]);
 
   /** Formulario de medición nueva abierto, y el aviso de la última registrada. */
   readonly nuevaMedicion = signal(false);
@@ -398,3 +437,21 @@ export class Desvio implements OnInit {
     }
   }
 }
+
+/** Valor absoluto, o undefined si no hay dato (así queda al final al ordenar). */
+function magnitud(v: number | null | undefined): number | undefined {
+  return v === null || v === undefined ? undefined : Math.abs(v);
+}
+
+/** Gravedad de la decisión para ordenar: abandonar > corregir > evaluar > continuar. */
+function gravedadDecision(decision: string | null | undefined): number | undefined {
+  if (!decision) { return undefined; }
+  const d = decision.toLowerCase();
+  if (d.includes('aband') || d.includes('cerra')) { return 4; }
+  if (d.includes('correg') || d.includes('cuna')) { return 3; }
+  if (d.includes('contin')) { return 1; }
+  return 2;
+}
+
+/** Lo pendiente primero, luego lo que está en curso y al final lo cerrado. */
+const PRIORIDAD_SEGUIMIENTO: Record<string, number> = { pendiente: 3, en_curso: 2, cerrado: 1 };

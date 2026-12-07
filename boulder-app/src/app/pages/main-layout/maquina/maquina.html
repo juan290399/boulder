@@ -24,14 +24,19 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Máquina</th><th class="col-secundaria">Tipo</th><th class="col-secundaria">Marca</th>
-              <th class="num">PQ (m)</th><th class="num">HQ (m)</th><th class="num">NQ (m)</th>
-              <th>Estado</th><th>En uso</th>
+              <th appOrden="nombre" [orden]="orden">Máquina</th>
+              <th class="col-secundaria" appOrden="tipo" [orden]="orden">Tipo</th>
+              <th class="col-secundaria" appOrden="marca" [orden]="orden">Marca</th>
+              <th class="num" appOrden="pq" [orden]="orden">PQ (m)</th>
+              <th class="num" appOrden="hq" [orden]="orden">HQ (m)</th>
+              <th class="num" appOrden="nq" [orden]="orden">NQ (m)</th>
+              <th appOrden="estado" [orden]="orden">Estado</th>
+              <th appOrden="enUso" [orden]="orden">En uso</th>
               @if (puedeEditar) { <th><span class="visually-hidden">Acciones</span></th> }
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let m of maquinas" [class.fila-editable]="puedeEditar"
+            <tr *ngFor="let m of maquinasVisibles" [class.fila-editable]="puedeEditar"
                 [class.fila-seleccionada]="esSeleccionada(m)" (click)="editar(m)">
               <td>
                 <div class="fw-semibold">{{ m.nombre }}</div>

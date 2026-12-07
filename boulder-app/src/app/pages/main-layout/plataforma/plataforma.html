@@ -32,9 +32,13 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Plataforma</th><th class="col-secundaria">Proyecto</th>
-              <th class="num">Este</th><th class="num">Norte</th><th class="num col-secundaria">Elev.</th>
-              <th>Estado</th><th>En uso</th>
+              <th appOrden="codigo" [orden]="orden">Plataforma</th>
+              <th class="col-secundaria" appOrden="proyecto" [orden]="orden">Proyecto</th>
+              <th class="num" appOrden="este" [orden]="orden">Este</th>
+              <th class="num" appOrden="norte" [orden]="orden">Norte</th>
+              <th class="num col-secundaria" appOrden="elevacion" [orden]="orden">Elev.</th>
+              <th appOrden="estado" [orden]="orden">Estado</th>
+              <th appOrden="enUso" [orden]="orden">En uso</th>
               @if (puedeEditar) { <th><span class="visually-hidden">Acciones</span></th> }
             </tr>
           </thead>

@@ -46,10 +46,10 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Código</th><th>Nombre</th>
-              @if (tieneGrupo()) { <th>Grupo</th> }
+              <th appOrden="codigo" [orden]="orden">Código</th><th appOrden="nombre" [orden]="orden">Nombre</th>
+              @if (tieneGrupo()) { <th appOrden="grupo" [orden]="orden">Grupo</th> }
               @if (tieneColor()) { <th>Color</th> }
-              @if (tieneEstado()) { <th>Estado</th> }
+              @if (tieneEstado()) { <th appOrden="estado" [orden]="orden">Estado</th> }
               <th><span class="visually-hidden">Acciones</span></th>
             </tr>
           </thead>

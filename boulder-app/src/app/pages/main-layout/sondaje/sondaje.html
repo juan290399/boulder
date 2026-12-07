@@ -32,9 +32,13 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Sondaje</th><th class="col-secundaria">Proyecto</th>
-              <th class="num col-secundaria">Az. (°)</th><th class="num col-secundaria">Inc. (°)</th>
-              <th class="num">Prof. actual (m)</th><th class="num">Prof. programada (m)</th><th>Perforación</th>
+              <th appOrden="codigo" [orden]="orden">Sondaje</th>
+              <th class="col-secundaria" appOrden="proyecto" [orden]="orden">Proyecto</th>
+              <th class="num col-secundaria" appOrden="azimut" [orden]="orden">Az. (°)</th>
+              <th class="num col-secundaria" appOrden="inclinacion" [orden]="orden">Inc. (°)</th>
+              <th class="num" appOrden="profActual" [orden]="orden">Prof. actual (m)</th>
+              <th class="num" appOrden="profProgramada" [orden]="orden">Prof. programada (m)</th>
+              <th appOrden="perforacion" [orden]="orden">Perforación</th>
               @if (puedeEditar) { <th><span class="visually-hidden">Acciones</span></th> }
             </tr>
           </thead>

@@ -8,6 +8,8 @@ import { Cargo, Empleado } from '../../../models/base';
 import { Empresa } from '../../../models/operacional';
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 
 /** Etiquetas para las áreas de `base.cargo.area`. */
 const ETIQUETAS_AREA: Record<string, string> = {
@@ -31,7 +33,7 @@ const FORM_VACIO = (): Empleado & { id?: string } => ({
 @Component({
   selector: 'app-admin-empleados',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './empleados.html',
   styleUrl: './empleados.scss',
 })
@@ -114,6 +116,19 @@ export class Empleados implements OnInit {
       return `${e.nombres} ${e.apellidos ?? ''}`.toLowerCase().includes(texto)
         || e.codigo.toLowerCase().includes(texto);
     });
+  }
+
+  readonly orden = new Orden<Empleado>({
+    codigo: { valor: e => e.codigo },
+    nombre: { valor: e => `${e.nombres} ${e.apellidos ?? ''}` },
+    cargo: { valor: e => e.cargoNombre },
+    area: { valor: e => e.cargoArea ? this.etiquetaArea(e.cargoArea) : undefined },
+    contacto: { valor: e => e.email || e.telefono },
+    estado: { valor: e => e.estado ? 0 : 1 },
+  });
+
+  get empleadosVisibles(): Empleado[] {
+    return this.orden.aplicar(this.empleadosFiltrados);
   }
 
   /** Áreas presentes en el catálogo de cargos, para el desplegable. */

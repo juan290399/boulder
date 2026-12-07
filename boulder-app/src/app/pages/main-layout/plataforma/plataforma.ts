@@ -9,6 +9,8 @@ import { Plataforma as PlataformaModel, Proyecto } from '../../../models/operaci
 import { AuthService } from '../../../services/auth.service';
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 import { SondajeService } from '../../../services/sondaje.service';
 import { ZONAS_UTM } from '../../admin-layout/proyecto/proyecto';
 
@@ -37,7 +39,7 @@ export const ESTADOS_PLATAFORMA = [
 @Component({
   selector: 'app-plataforma',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './plataforma.html',
   styleUrl: './plataforma.scss',
 })
@@ -92,10 +94,22 @@ export class Plataforma implements OnInit {
     this.listar();
   }
 
+  /** Orden por columna; «En uso» ordena por el primer sondaje y deja al final las libres. */
+  readonly orden = new Orden<PlataformaModel>({
+    codigo: { valor: p => p.codigo },
+    proyecto: { valor: p => this.nombreProyecto(p.proyectoId) },
+    este: { valor: p => p.este },
+    norte: { valor: p => p.norte },
+    elevacion: { valor: p => p.elevacion, primero: 'desc' },
+    estado: { valor: p => this.estadoDe(p.estado)?.rotulo ?? p.estado },
+    enUso: { valor: p => (this.enUso.get(p.id!) ?? []).join(', ') },
+  });
+
   get plataformasVisibles(): PlataformaModel[] {
     const q = this.filtro.trim().toLowerCase();
-    return !q ? this.plataformas : this.plataformas.filter(p =>
+    const filtradas = !q ? this.plataformas : this.plataformas.filter(p =>
       [p.codigo, p.nombre, this.nombreProyecto(p.proyectoId)].some(v => (v ?? '').toLowerCase().includes(q)));
+    return this.orden.aplicar(filtradas);
   }
 
   verTodos(): void {

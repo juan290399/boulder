@@ -42,17 +42,17 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Código</th>
-              <th>Nombre</th>
-              <th>Cargo</th>
-              <th>Área</th>
-              <th>Contacto</th>
-              <th>Estado</th>
+              <th appOrden="codigo" [orden]="orden">Código</th>
+              <th appOrden="nombre" [orden]="orden">Nombre</th>
+              <th appOrden="cargo" [orden]="orden">Cargo</th>
+              <th appOrden="area" [orden]="orden">Área</th>
+              <th appOrden="contacto" [orden]="orden">Contacto</th>
+              <th appOrden="estado" [orden]="orden">Estado</th>
               <th><span class="visually-hidden">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let e of empleadosFiltrados" class="fila-editable" [class.fila-seleccionada]="esSeleccionado(e)"
+            <tr *ngFor="let e of empleadosVisibles" class="fila-editable" [class.fila-seleccionada]="esSeleccionado(e)"
                 (click)="editar(e)">
               <td class="mono text-nowrap">{{ e.codigo }}</td>
               <td>{{ e.nombres }} {{ e.apellidos }}</td>
