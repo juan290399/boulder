@@ -25,6 +25,8 @@ import { PartePerforacionForm } from './parte-perforacion/parte-perforacion';
 import { ParteOperativoForm } from './parte-operativo/parte-operativo';
 import { AuthService } from '../../../services/auth.service';
 import { irA } from '../../../util/interfaz';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 
 /** Descriptor de cada parte (perforación y los siete de testigo), para la pestaña de detalle. */
 interface TipoParte {
@@ -49,7 +51,7 @@ interface TipoParte {
 @Component({
   selector: 'app-avance-operativo',
   standalone: true,
-  imports: [CommonModule, FormsModule, PartePerforacionForm, ParteOperativoForm],
+  imports: [CommonModule, FormsModule, PartePerforacionForm, ParteOperativoForm, CabeceraOrden],
   templateUrl: './avance-operativo.html',
   styleUrl: './avance-operativo.scss',
 })
@@ -69,6 +71,21 @@ export class AvanceOperativoPage implements OnInit {
   readonly error = signal<string | null>(null);
   readonly soloActivos = signal(true);
   readonly frente = signal<FrenteAvance[]>([]);
+
+  /**
+   * Orden del frente por columna. «Etapas del flujo» ordena por el mayor
+   * atraso entre etapas y «Último parte» por los días sin movimiento: en los
+   * dos, lo que pide atención va primero.
+   */
+  readonly orden = new Orden<FrenteAvance>({
+    sondaje: { valor: f => f.sondajeCodigo },
+    perforado: { valor: f => f.etapas[0]?.profundidad ?? f.profundidadActual, primero: 'desc' },
+    programa: { valor: f => f.profundidadFinal, primero: 'desc' },
+    rezago: { valor: f => f.rezagoMaximo, primero: 'desc' },
+    ultimo: { valor: f => f.diasSinMovimiento, primero: 'desc' },
+  });
+
+  readonly frenteVisible = computed(() => this.orden.aplicar(this.frente()));
 
   readonly seleccionado = signal<FrenteAvance | null>(null);
   readonly tipoActivo = signal<string>('logueo');

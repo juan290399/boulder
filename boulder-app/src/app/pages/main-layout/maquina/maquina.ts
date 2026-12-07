@@ -8,6 +8,8 @@ import { Maquina as MaquinaModel } from '../../../models/operacional';
 import { AuthService } from '../../../services/auth.service';
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 import { SondajeService } from '../../../services/sondaje.service';
 
 const FORM_VACIO = (): MaquinaModel => ({
@@ -30,7 +32,7 @@ export const ESTADOS_MAQUINA = [
 @Component({
   selector: 'app-maquina',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './maquina.html',
   styleUrl: './maquina.scss',
 })
@@ -44,6 +46,22 @@ export class Maquina implements OnInit {
 
   readonly estados = ESTADOS_MAQUINA;
   maquinas: MaquinaModel[] = [];
+
+  /** Orden por columna; los alcances empiezan por la máquina que llega más hondo. */
+  readonly orden = new Orden<MaquinaModel>({
+    nombre: { valor: m => m.nombre },
+    tipo: { valor: m => m.tipo },
+    marca: { valor: m => m.marca },
+    pq: { valor: m => m.alcancePq, primero: 'desc' },
+    hq: { valor: m => m.alcanceHq, primero: 'desc' },
+    nq: { valor: m => m.alcanceNq, primero: 'desc' },
+    estado: { valor: m => m.estado },
+    enUso: { valor: m => (this.enUso.get(m.id!) ?? []).join(', ') },
+  });
+
+  get maquinasVisibles(): MaquinaModel[] {
+    return this.orden.aplicar(this.maquinas);
+  }
   form: MaquinaModel & { id?: string } = FORM_VACIO();
 
   /** La ficha de alta o edición está abierta. */

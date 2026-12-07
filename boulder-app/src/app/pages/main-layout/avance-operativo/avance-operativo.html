@@ -102,15 +102,15 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>Sondaje</th>
-            <th class="num">Perforado</th>
-            <th class="num">Programa</th>
-            <th style="min-width: 380px;">Etapas del flujo</th>
-            <th>Último parte</th>
+            <th appOrden="sondaje" [orden]="orden">Sondaje</th>
+            <th class="num" appOrden="perforado" [orden]="orden">Perforado</th>
+            <th class="num" appOrden="programa" [orden]="orden">Programa</th>
+            <th style="min-width: 380px;" appOrden="rezago" [orden]="orden">Etapas del flujo</th>
+            <th appOrden="ultimo" [orden]="orden">Último parte</th>
           </tr>
         </thead>
         <tbody>
-          @for (fila of frente(); track fila.sondajeId) {
+          @for (fila of frenteVisible(); track fila.sondajeId) {
             <tr class="fila-sondaje" (click)="seleccionar(fila)">
 
               <!-- El botón hace la fila alcanzable con teclado; su clic sube a

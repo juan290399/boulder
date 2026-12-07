@@ -29,7 +29,7 @@
       <div class="table-scroll" *ngIf="proyectosVisibles.length > 0; else vacio">
         <table class="data-table">
           <thead>
-            <tr><th>Proyecto</th><th>Empresa</th><th>Ubicación</th><th>Zona UTM</th><th><span class="visually-hidden">Acciones</span></th></tr>
+            <tr><th appOrden="nombre" [orden]="orden">Proyecto</th><th appOrden="empresa" [orden]="orden">Empresa</th><th appOrden="ubicacion" [orden]="orden">Ubicación</th><th appOrden="zona" [orden]="orden">Zona UTM</th><th><span class="visually-hidden">Acciones</span></th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let p of proyectosVisibles" class="fila-editable" [class.fila-seleccionada]="esSeleccionado(p)"

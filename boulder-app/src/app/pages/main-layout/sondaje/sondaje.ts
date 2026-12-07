@@ -19,6 +19,8 @@ import {
 import { AuthService } from '../../../services/auth.service';
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 
 const FORM_VACIO = (): SondajeModel => ({
   codigo: '',
@@ -46,7 +48,7 @@ const FORM_VACIO = (): SondajeModel => ({
 @Component({
   selector: 'app-sondaje',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './sondaje.html',
   styleUrl: './sondaje.scss',
 })
@@ -105,11 +107,26 @@ export class Sondaje implements OnInit {
     this.listar();
   }
 
-  /** Lista filtrada en el navegador. */
+  /**
+   * Orden por columna. Los metros y la perforación empiezan por lo mayor o lo
+   * más reciente; «en curso» cuenta como más reciente que cualquier fecha de fin.
+   */
+  readonly orden = new Orden<SondajeModel>({
+    codigo: { valor: s => s.codigo },
+    proyecto: { valor: s => this.nombreProyecto(s.proyectoId) },
+    azimut: { valor: s => s.azimutSetup },
+    inclinacion: { valor: s => s.inclinacionSetup },
+    profActual: { valor: s => s.profundidadActual, primero: 'desc' },
+    profProgramada: { valor: s => s.profundidadFinal, primero: 'desc' },
+    perforacion: { valor: s => s.fechaFin ?? '9999-12-31', primero: 'desc' },
+  });
+
+  /** Lista filtrada y ordenada en el navegador. */
   get sondajesVisibles(): SondajeModel[] {
     const q = this.filtro.trim().toLowerCase();
-    return !q ? this.sondajes : this.sondajes.filter(s =>
+    const filtrados = !q ? this.sondajes : this.sondajes.filter(s =>
       [s.codigo, s.nombre, this.nombreProyecto(s.proyectoId)].some(v => (v ?? '').toLowerCase().includes(q)));
+    return this.orden.aplicar(filtrados);
   }
 
   verTodos(): void {

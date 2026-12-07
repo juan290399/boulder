@@ -138,18 +138,18 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Sondaje</th>
-              <th class="num">Prof.</th>
-              <th class="num">N.º med.</th>
-              <th>Fecha</th>
-              <th>Máquina</th>
-              <th>Perforista</th>
-              <th class="num">Δ Azimut</th>
-              <th class="num">Δ Inclinación</th>
-              <th class="num">Δ Metros</th>
-              <th>Desvío total</th>
-              <th>Decisión</th>
-              <th>Seguimiento</th>
+              <th appOrden="sondaje" [orden]="orden">Sondaje</th>
+              <th class="num" appOrden="prof" [orden]="orden">Prof.</th>
+              <th class="num" appOrden="nro" [orden]="orden">N.º med.</th>
+              <th appOrden="fecha" [orden]="orden">Fecha</th>
+              <th appOrden="maquina" [orden]="orden">Máquina</th>
+              <th appOrden="perforista" [orden]="orden">Perforista</th>
+              <th class="num" appOrden="azimut" [orden]="orden">Δ Azimut</th>
+              <th class="num" appOrden="inclinacion" [orden]="orden">Δ Inclinación</th>
+              <th class="num" appOrden="metros" [orden]="orden">Δ Metros</th>
+              <th appOrden="total" [orden]="orden">Desvío total</th>
+              <th appOrden="decision" [orden]="orden">Decisión</th>
+              <th appOrden="seguimiento" [orden]="orden">Seguimiento</th>
             </tr>
           </thead>
           <tbody>
@@ -279,20 +279,20 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>{{ vista() === 'perforista' ? 'Perforista' : 'Máquina' }}</th>
-              <th class="num">Mediciones</th>
-              <th class="num">Δ Az. prom.</th>
-              <th class="num">Δ Az. máx.</th>
-              <th class="num">Δ Dip prom.</th>
-              <th class="num">Δ Dip máx.</th>
-              <th class="num">Δ Metros prom.</th>
-              <th class="num">Δ Metros máx.</th>
-              <th class="num">Correcciones</th>
+              <th appOrden="nombre" [orden]="ordenResumen">{{ vista() === 'perforista' ? 'Perforista' : 'Máquina' }}</th>
+              <th class="num" appOrden="n" [orden]="ordenResumen">Mediciones</th>
+              <th class="num" appOrden="azProm" [orden]="ordenResumen">Δ Az. prom.</th>
+              <th class="num" appOrden="azMax" [orden]="ordenResumen">Δ Az. máx.</th>
+              <th class="num" appOrden="dipProm" [orden]="ordenResumen">Δ Dip prom.</th>
+              <th class="num" appOrden="dipMax" [orden]="ordenResumen">Δ Dip máx.</th>
+              <th class="num" appOrden="metrosProm" [orden]="ordenResumen">Δ Metros prom.</th>
+              <th class="num" appOrden="metrosMax" [orden]="ordenResumen">Δ Metros máx.</th>
+              <th class="num" appOrden="correcciones" [orden]="ordenResumen">Correcciones</th>
             </tr>
           </thead>
           <tbody>
             @if (vista() === 'perforista') {
-              @for (p of porPerforista(); track p.perforistaId) {
+              @for (p of perforistasVisibles(); track p.perforistaId) {
                 <tr>
                   <td>
                     <div class="fw-semibold">{{ p.perforista }}</div>
@@ -313,7 +313,7 @@
                 </tr>
               }
             } @else {
-              @for (m of porMaquina(); track m.maquinaId) {
+              @for (m of maquinasVisibles(); track m.maquinaId) {
                 <tr>
                   <td>
                     <div class="fw-semibold mono">{{ m.maquinaCodigo }}</div>

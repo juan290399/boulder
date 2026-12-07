@@ -8,6 +8,8 @@ import { EmpresaService } from '../../../services/empresa.service';
 import { Proyecto as ProyectoModel, Empresa } from '../../../models/operacional';
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 
 const FORM_VACIO = (): ProyectoModel => ({
   empresaId: '',
@@ -28,7 +30,7 @@ export const ZONAS_UTM = [
 @Component({
   selector: 'app-proyecto',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './proyecto.html',
   styleUrl: './proyecto.scss',
 })
@@ -93,11 +95,19 @@ export class Proyecto implements OnInit {
   }
 
   /** Lista filtrada en el navegador: son pocos proyectos. */
+  readonly orden = new Orden<ProyectoModel>({
+    nombre: { valor: p => p.nombre },
+    empresa: { valor: p => this.nombreEmpresa(p.empresaId) },
+    ubicacion: { valor: p => p.ubicacion },
+    zona: { valor: p => p.srid },
+  });
+
   get proyectosVisibles(): ProyectoModel[] {
     const q = this.filtro.trim().toLowerCase();
-    return !q ? this.proyectos : this.proyectos.filter(p =>
+    const filtrados = !q ? this.proyectos : this.proyectos.filter(p =>
       [p.nombre, p.codigo, p.ubicacion, this.nombreEmpresa(p.empresaId)]
         .some(v => (v ?? '').toLowerCase().includes(q)));
+    return this.orden.aplicar(filtrados);
   }
 
   // ------------------------------------------------------------------ ficha

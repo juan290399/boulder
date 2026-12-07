@@ -597,6 +597,33 @@ body {
     white-space: nowrap;
   }
 
+  /* Cabeceras que ordenan (components/cabecera-orden): el botón hereda la
+     tipografía de la cabecera y ocupa toda la celda para que el clic sea fácil. */
+  thead th[aria-sort] { padding: 0; }
+  .cabecera-orden {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+  .cabecera-orden:hover { color: var(--bo-ink); }
+  th.num .cabecera-orden,
+  th.text-end .cabecera-orden { justify-content: flex-end; }
+  th.text-center .cabecera-orden { justify-content: center; }
+  th[aria-sort='ascending'], th[aria-sort='descending'] { color: var(--bo-ink); }
+  .cabecera-orden__icono { font-size: 0.8rem; }
+  .cabecera-orden__icono--inactivo { opacity: 0.35; }
+  .cabecera-orden:hover .cabecera-orden__icono--inactivo { opacity: 0.7; }
+
   tbody td {
     padding: 0.7rem 0.9rem;
     border-bottom: 1px solid var(--bo-border);

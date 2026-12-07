@@ -6,6 +6,8 @@ import { forkJoin } from 'rxjs';
 
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 
 import { CatalogoGeologia } from '../../../services/logueo.service';
 import { DiccionarioService, EstructuraCatalogo } from '../../../services/diccionario.service';
@@ -61,7 +63,7 @@ const VACIO = (): Formulario => ({ codigo: '', nombre: '', grupoId: null, color:
 @Component({
   selector: 'app-admin-diccionarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './diccionarios.html',
   styleUrl: './diccionarios.scss',
 })
@@ -100,11 +102,18 @@ export class Diccionarios implements OnInit {
 
   readonly gruposLitologicos = computed(() => this.todos().filter(c => c.tipo === 'grupo_litologico'));
 
+  readonly orden = new Orden<CatalogoGeologia>({
+    codigo: { valor: c => c.codigo },
+    nombre: { valor: c => c.nombre },
+    grupo: { valor: c => this.nombreGrupo(c.grupoId) },
+    estado: { valor: c => c.estaActivo ? 0 : 1 },
+  });
+
   readonly filas = computed(() => {
     const q = this.busqueda().trim().toLowerCase();
-    return this.todos()
+    return this.orden.aplicar(this.todos()
       .filter(c => c.tipo === this.tipo())
-      .filter(c => !q || c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q));
+      .filter(c => !q || c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q)));
   });
 
   nombre(tipo: string): string {

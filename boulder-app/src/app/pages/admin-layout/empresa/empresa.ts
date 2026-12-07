@@ -7,6 +7,8 @@ import { EmpresaService } from '../../../services/empresa.service';
 import { Empresa as EmpresaModel } from '../../../models/operacional';
 import { mensajeDeError } from '../../../util/interfaz';
 import { Ficha } from '../../../components/ficha/ficha';
+import { CabeceraOrden } from '../../../components/cabecera-orden/cabecera-orden';
+import { Orden } from '../../../util/orden';
 
 const FORM_VACIO = (): EmpresaModel => ({
   codigo: '',
@@ -24,7 +26,7 @@ const FORM_VACIO = (): EmpresaModel => ({
 @Component({
   selector: 'app-empresa',
   standalone: true,
-  imports: [CommonModule, FormsModule, Ficha],
+  imports: [CommonModule, FormsModule, Ficha, CabeceraOrden],
   templateUrl: './empresa.html',
   styleUrl: './empresa.scss',
 })
@@ -59,10 +61,18 @@ export class Empresa implements OnInit {
   }
 
   /** Lista filtrada en el navegador: son pocas empresas. */
+  readonly orden = new Orden<EmpresaModel>({
+    nombre: { valor: e => e.nombre },
+    ruc: { valor: e => e.ruc },
+    direccion: { valor: e => e.direccion },
+    contacto: { valor: e => e.telefono || e.correo },
+  });
+
   get empresasVisibles(): EmpresaModel[] {
     const q = this.filtro.trim().toLowerCase();
-    return !q ? this.empresas : this.empresas.filter(e =>
+    const filtradas = !q ? this.empresas : this.empresas.filter(e =>
       [e.nombre, e.codigo, e.ruc].some(v => (v ?? '').toLowerCase().includes(q)));
+    return this.orden.aplicar(filtradas);
   }
 
   /** Botón «Refrescar / Ver todas»: además de recargar, quita avisos y filtros. */
